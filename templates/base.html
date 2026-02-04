@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frat Coin - Premium Betting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            light: '#1e293b',
+                            accent: '#10b981',
+                            danger: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            /* DAWN (Default/Dark) */
+            --bg-main: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.5);
+            --danger: #ef4444;
+        }
+
+        [data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --bg-secondary: #ffffff;
+            --text-main: #0f172a;
+            --text-secondary: #64748b;
+            --accent: #2563eb;
+            /* Royal Blue */
+            --accent-glow: rgba(37, 99, 235, 0.3);
+        }
+
+        [data-theme="miami"] {
+            --bg-main: #20002c;
+            --bg-secondary: #2c003e;
+            --text-main: #fce7f3;
+            --text-secondary: #d8b4fe;
+            --accent: #ec4899;
+            /* Hot Pink */
+            --accent-glow: rgba(236, 72, 153, 0.5);
+        }
+
+        [data-theme="sunset"] {
+            --bg-main: #431407;
+            --bg-secondary: #7c2d12;
+            --text-main: #ffedd5;
+            --text-secondary: #fdba74;
+            --accent: #f97316;
+            /* Orange */
+            --accent-glow: rgba(249, 115, 22, 0.5);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .glass {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.3s;
+        }
+
+        /* Dynamic Tailwind Map */
+        .bg-brand-dark {
+            background-color: var(--bg-main) !important;
+        }
+
+        .bg-brand-light {
+            background-color: var(--bg-secondary) !important;
+        }
+
+        .text-brand-accent {
+            color: var(--accent) !important;
+        }
+
+        .bg-brand-accent {
+            background-color: var(--accent) !important;
+        }
+
+        .border-brand-accent {
+            border-color: var(--accent) !important;
+        }
+
+        .ring-brand-accent {
+            --tw-ring-color: var(--accent) !important;
+        }
+
+        .hover\:text-brand-accent:hover {
+            color: var(--accent) !important;
+        }
+
+        .hover\:bg-brand-accent:hover {
+            background-color: var(--accent) !important;
+        }
+    </style>
+    <script>
+        // Theme Persistence
+        const savedTheme = localStorage.getItem('theme') || 'default';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+    </script>
+</head>
+
+<body class="bg-brand-dark min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-brand-light border-b border-gray-700">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-6">
+                <a href="{{ url_for('index') }}" class="text-2xl font-bold text-brand-accent tracking-tighter">
+                    FRAT<span class="text-white">COIN</span>
+                </a>
+                <a href="{{ url_for('leaderboard') }}"
+                    class="hidden md:block text-gray-300 hover:text-brand-accent transition text-sm font-bold">🏆
+                    Leaderboard</a>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <!-- Theme Switcher -->
+                <select onchange="setTheme(this.value)"
+                    class="bg-brand-light text-xs text-brand-accent border border-gray-700 rounded p-1 focus:outline-none">
+                    <option value="default">🌑 Dark</option>
+                    <option value="light">☀️ Light</option>
+                    <option value="miami">🌸 Miami</option>
+                    <option value="sunset">🍊 Sunset</option>
+                </select>
+
+                {% if current_user.is_authenticated %}
+                <div class="hidden md:flex flex-col items-end mr-4">
+                    <span class="text-xs text-gray-400">Balance</span>
+                    <span class="font-bold text-brand-accent">{{ "%.2f"|format(current_user.frat_coins) }} FC</span>
+                </div>
+                <a href="{{ url_for('profile') }}" class="text-sm hover:text-brand-accent">Profile</a>
+                {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_panel') }}" class="text-sm hover:text-brand-accent">Admin</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}"
+                    class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded text-sm font-semibold transition">Logout</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="text-gray-300 hover:text-white transition">Login</a>
+                <a href="{{ url_for('register') }}"
+                    class="px-4 py-2 bg-brand-accent hover:bg-emerald-600 text-white rounded font-bold transition shadow-lg shadow-emerald-900/50">Join
+                    Now</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mx-auto px-4 mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div
+            class="p-4 mb-4 rounded glass {% if category == 'error' %}border-red-500 text-red-400{% else %}border-emerald-500 text-emerald-400{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Content -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-light py-6 border-t border-gray-700 text-center text-gray-400 text-sm">
+        &copy; 2026 Frat Coin. All bets are final. Play responsibly.
+    </footer>
+
+</body>
+
+</html>

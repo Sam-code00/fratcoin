@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold text-white mb-8">My Profile</h1>
+
+    <div class="space-y-8">
+        <!-- Account Info -->
+        <div class="glass p-6 rounded-xl">
+            <h2 class="text-xl font-bold text-brand-accent mb-4">Account Details</h2>
+            <div class="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <label class="text-gray-500 block mb-1">Username</label>
+                    <div class="text-white font-mono text-lg">{{ current_user.username }}</div>
+                </div>
+                <div>
+                    <label class="text-gray-500 block mb-1">Balance</label>
+                    <div class="text-white font-mono text-lg">{{ "%.2f"|format(current_user.frat_coins) }} FC</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security -->
+        <div class="glass p-6 rounded-xl">
+            <h2 class="text-xl font-bold text-blue-400 mb-4">Security</h2>
+            <form action="{{ url_for('profile') }}" method="POST" class="space-y-4 max-w-sm">
+                <div>
+                    <label class="block text-gray-400 text-sm mb-1">Current Password</label>
+                    <input type="password" name="current_password"
+                        class="w-full bg-slate-900 border border-gray-600 rounded px-3 py-2 text-white focus:border-blue-400"
+                        required>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-sm mb-1">New Password</label>
+                    <input type="password" name="new_password"
+                        class="w-full bg-slate-900 border border-gray-600 rounded px-3 py-2 text-white focus:border-blue-400"
+                        required>
+                </div>
+                <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-bold transition">Update
+                    Password</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

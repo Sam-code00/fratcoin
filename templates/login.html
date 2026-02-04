@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-10">
+    <div class="glass p-8 rounded-xl shadow-2xl">
+        <h2 class="text-3xl font-bold mb-6 text-center text-white">Welcome Back</h2>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="mb-4">
+                <label class="block text-gray-400 text-sm font-bold mb-2">Username</label>
+                <input type="text" name="username"
+                    class="w-full bg-slate-800 border border-gray-600 rounded p-3 text-white focus:outline-none focus:border-brand-accent transition"
+                    placeholder="Enter your username" required>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-400 text-sm font-bold mb-2">Password</label>
+                <input type="password" name="password"
+                    class="w-full bg-slate-800 border border-gray-600 rounded p-3 text-white focus:outline-none focus:border-brand-accent transition"
+                    placeholder="••••••••" required>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-brand-accent hover:bg-emerald-600 text-white font-bold py-3 rounded transition shadow-lg shadow-emerald-900/50">
+                Log In
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-gray-400 text-sm">
+            Don't have an account? <a href="{{ url_for('register') }}" class="text-brand-accent hover:underline">Sign
+                up</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
